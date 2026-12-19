@@ -36,7 +36,7 @@ p{font-size:clamp(16px,1.35vw,20px);text-wrap:pretty}
 .label{font-weight:800;gap:8px;line-height:1.15;color:var(--yellow);font-size:18px}
 .who,.row,.prizes{justify-content:space-between;gap:10px}
 .who b{font-size:clamp(20px,1.8vw,25px);color:var(--yellow);line-height:1.14;letter-spacing:-.02em}
-.who span,#count,#until,.winner span,.prizes{font-variant-numeric:tabular-nums}
+.who span,#count,#until,.prizes{font-variant-numeric:tabular-nums}
 .who span,#until{font-weight:700;white-space:nowrap;color:var(--mint);font-size:17px}
 #join{display:grid;gap:13px}
 input,button{font:inherit;color:inherit;border:3px solid var(--ink);border-radius:5px;min-width:0}
@@ -60,11 +60,6 @@ button{background:#35446f;font-weight:700;line-height:1.18;cursor:pointer;min-he
 .time span{font:700 17px/1 ui-monospace,Menlo,monospace;white-space:nowrap}
 .answer{gap:9px;flex-wrap:wrap}
 .answer span{margin-left:auto}
-.winner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;border-top:2px solid #454d73;padding:9px 0;align-items:center}
-.winner b{overflow-wrap:anywhere}
-.winner strong{color:var(--yellow)}.winner span{grid-column:1/-1;color:var(--muted);font-size:15px}
-.receipt{background:var(--paper);color:#252039;padding:12px 15px;overflow-wrap:anywhere;border:3px solid var(--ink);font-size:16px}
-.receipt p{font-size:16px;margin:3px 0}.receipt b:last-child{color:#086059}
 #network{position:fixed;z-index:8;top:max(6px,env(safe-area-inset-top));left:5%;right:5%;padding:9px 14px;background:#ffce66;color:#161735;font-size:16px;text-align:center;font-weight:700;border:2px solid var(--ink)}
 @media (hover:hover){button:enabled:hover{background:#495d90;transform:translate(1px,1px)}button.gold:enabled:hover{background:#ffdb75}}
 button:focus-visible,input:focus-visible{outline:3px solid #6bf5db;outline-offset:3px}
@@ -93,7 +88,6 @@ button:active:enabled{transform:translate(3px,3px)}button:disabled:not(.gold){op
  h2{font-size:clamp(18px,5.1vw,25px)}
  .choices{gap:10px}button,.choices button{padding:10px 7px;min-height:54px;font-size:16px}
  .prizes{font-size:15px;gap:4px}.prizes b{gap:4px}
- .winner{font-size:16px}.winner span{font-size:14px}
  #stage[data-view=done] #portrait{display:none}
 }
 @media(orientation:portrait) and (max-height:715px),(orientation:portrait) and (max-width:360px){
@@ -128,15 +122,10 @@ button:active:enabled{transform:translate(3px,3px)}button:disabled:not(.gold){op
 @media(max-height:740px),(max-width:360px){
  #stage[data-view=done] #dialog{gap:8px;padding:14px 16px}
  [data-view=done] .label,[data-view=done] .info{display:none}
- .receipt{padding:7px 9px}.receipt p,.receipt b{font-size:14px}
- .winner{padding:6px 0;font-size:15px}.winner span{font-size:14px}
 }
 @media(orientation:landscape) and (max-height:550px){
  #stage[data-view=done] #group{width:68vw}
  #stage[data-view=done] #dialog{padding:12px 14px;gap:5px}
- .winner{grid-template-columns:1fr auto auto;gap:7px;line-height:1.1;padding:8px 0}
- .winner span{grid-column:auto;grid-row:1;grid-column:2}
- .receipt p{margin:0}
 }
 @media(max-width:520px) and (max-height:510px){
  #stage[data-view=join] #group{bottom:16px;width:calc(100% - 2 * var(--s))}
@@ -144,7 +133,6 @@ button:active:enabled{transform:translate(3px,3px)}button:disabled:not(.gold){op
  #stage[data-view=join] header,#stage[data-view=join] .prizes{display:none}
 }
 @media(max-width:340px){
- .winner b{font-size:14px}.winner strong{font-size:14px}
  .prizes b .ico{display:block;width:12px}.prizes b{gap:2px}.prizes{font-size:13px}
 }
 @media(min-width:1250px) and (orientation:landscape){
@@ -188,6 +176,118 @@ button:active:enabled{transform:translate(3px,3px)}button:disabled:not(.gold){op
  #stage[data-view=street] #dialog{gap:6px;padding:15px 16px}
  #stage[data-view=street] .who b{font-size:18px}
 }
+/* Final standings */
+@media (orientation:landscape) and (min-width:641px){
+ #stage[data-view=done] #group{width:min(91vw,clamp(600px,56vw,740px))}
+}
+#stage[data-view=done] #dialog{grid-template-columns:minmax(0,1fr)}
+.standings{container-type:inline-size;font-variant-numeric:tabular-nums}
+.finish-meta,.finish-meta b,.ticket,.payouts,.payouts b{display:flex;align-items:center;gap:7px}
+.finish-meta,.ticket{justify-content:space-between}
+.finish-meta{font-size:15px;color:var(--muted);white-space:nowrap}
+.finish-meta b{color:var(--yellow)}
+.finish-meta .ico{width:1.25em;height:1.25em}
+.finish-title{margin:10px 0 14px;font-size:27px}
+.payouts{display:none}
+#winners{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;white-space:nowrap;font-size:16px;line-height:1.2}
+#winners :is(td,th){padding:0 6px;text-align:right;overflow:hidden}
+#winners thead th{font-weight:550;font-size:14px;color:var(--muted);height:33px;background:#151832}
+#winners tr>:first-child{text-align:center;width:42px}
+#winners tr>:nth-child(2){text-align:left}
+#winners .income{width:148px}
+#winners .right-count{width:65px}
+#winners .elapsed{width:92px}
+#winners .award-sum{width:94px;padding-right:10px}
+#winners td.award-sum{font-weight:700;color:var(--yellow)}
+#winners tbody tr>*{height:46px;box-shadow:inset 0 -1px #3b4165}
+#winners tbody th div{display:flex;align-items:center;gap:6px}
+#winners tbody th span{overflow:hidden;text-overflow:ellipsis}
+#winners small{font-size:13px;color:var(--muted);font-weight:500}
+#winners em{font-style:normal;font-weight:800;line-height:1.5;padding:0 4px;font-size:12px;color:#fffbe8;background:#155854;border-radius:3px}
+#winners .pos{display:inline-block;text-align:center;min-width:23px;line-height:1.4;color:var(--muted);border-radius:3px;font-size:.94em}
+#winners .award1,#winners .award2,#winners .award3{color:#211e37;box-shadow:inset 0 2px #fff9,0 2px #101226}
+#winners .award1{background:#ffce58}#winners .award2{background:#d2e2f3}#winners .award3{background:#f1a167}
+#winners .personal::before{content:"";display:table-row;height:10px}
+#winners .mine{--accent:#69edcc;--tint:#12524f}
+#winners .mine.won{--accent:#ffd26c;--tint:#ffe39a;color:#1a1b38}
+#winners .mine.won em{color:#ffe7a4;background:#26233b}
+#winners .mine.won :is(.award-sum,small){color:inherit}
+#winners tbody tr.mine>*{font-weight:750;background:var(--tint);box-shadow:inset 0 2px var(--accent),inset 0 -2px var(--accent)}
+#winners .mine>:first-child{border-left:2px solid var(--accent);border-radius:4px 0 0 4px;padding-left:4px}
+#winners .mine>:last-child{border-right:2px solid var(--accent);border-radius:0 4px 4px 0}
+#winners .mine:not(.won) .pos{color:var(--accent)}
+#winners .personal .pos{font-size:.86em;min-width:0}
+.ticket{margin-top:14px;padding:12px;background:#13152e;border:2px dashed #565c83;font-size:15px;color:var(--muted)}
+.ticket strong{font:700 18px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--paper)}
+@container (max-width:629px){
+ #winners small{display:none}
+}
+@container (max-width:589px){
+ #winners .income span{display:none}
+ #winners .income{width:80px}
+}
+@container (max-width:459px){
+ .finish-meta{font-size:14px}
+ .finish-title{font-size:22px;margin:9px 0 10px}
+ .payouts{display:flex;justify-content:space-between;margin-bottom:13px;gap:4px;font-size:14px}
+ .payouts b{gap:4px}.payouts span{color:var(--muted);font-size:13px}
+ #winners{font-size:15px}
+ #winners .award-sum{display:none}
+ #winners tr>:nth-last-child(2){padding-right:8px}
+ #winners .mine>:nth-last-child(2){border-right:2px solid var(--accent);border-radius:0 4px 4px 0;padding-right:6px}
+ #winners thead th{font-size:13px;height:30px}
+ #winners :is(td,th){padding:0 3px}
+ #winners tr>:first-child{width:33px}
+ #winners .mine>:first-child{padding-left:1px}
+ #winners .income{width:65px}
+ #winners .elapsed{width:79px}
+ #winners .right-count{width:55px}
+ #winners tbody th div{gap:4px}
+ #winners tbody tr>*{height:42px}
+ .ticket{padding:10px 9px;font-size:14px;margin-top:12px}
+ .ticket strong{font-size:16px}
+}
+@container (max-width:329px){
+ #winners{font-size:14px}
+ #winners thead th{font-size:12px}
+ #winners .right-count{width:51px}
+ #winners .elapsed{width:73px}
+ #winners .income{width:58px}
+ #winners tr>:first-child{width:30px}
+ #winners :is(td,th){padding:0 2px}
+ #winners .mine>:first-child{padding-left:0}
+ #winners em{font-size:11px;padding:0 3px}
+ .finish-title{font-size:20px}
+ .payouts,.finish-meta,.ticket{font-size:13px}
+}
+@container (max-width:285px){
+ .finish-meta,.payouts,.ticket{font-size:12px}
+ .ticket strong{font-size:14px}
+ #winners{font-size:13px}
+ #winners .income{width:54px}
+ #winners .elapsed{width:69px}
+ #winners .right-count{width:47px}
+ #winners .pos{min-width:19px}
+ #winners em{display:none}
+}
+@media (max-height:700px){
+ .finish-title{font-size:20px;margin:6px 0 8px}
+ #winners tbody tr>*{height:35px}
+ .ticket{margin-top:8px;padding-block:7px}
+ .payouts{margin-bottom:8px}
+}
+@media (orientation:landscape) and (max-height:530px){
+ #stage[data-view=done] #group{width:min(91vw,610px)}
+ .finish-meta{font-size:12px}
+ .finish-title{font-size:18px;margin:3px 0 5px}
+ #winners tbody tr>*{height:clamp(25px,8dvh,36px)}
+ #winners thead th{height:23px}
+ #winners .personal::before{height:6px}
+ .ticket{padding:4px 9px;font-size:13px;margin-top:5px}
+ .ticket strong{font-size:14px}
+}
+
+@media(max-width:420px){#stage[data-view=done] #dialog{padding-inline:13px}}
 </style>
 </head><body>
 <main id="stage">
@@ -387,6 +487,31 @@ const banner=document.createElement('div');banner.id='network';banner.setAttribu
 function warn(text=''){banner.textContent=text;banner.hidden=!text}
 function localLeft(){return Math.max(0,(data?.left||0)-(performance.now()-stamp)-latency)}
 const cash=v=>(v>0?'+':v<0?'−':'')+(Math.abs(v||0)/1000).toLocaleString('ru',{maximumFractionDigits:3})+' млн';
+function standings(d){
+ const trainer=d.variant==='trainer',me=d.me,st=me?.stats,leaders=d.leaders||d.top;
+ const count=d.rankedCount,n=count%100,unit=n>=11&&n<=14?'игроков':n%10===1?'игрок':n%10>=2&&n%10<=4?'игрока':'игроков';
+ const money=v=>v.toLocaleString('ru');
+ const title=st?.prize?'Вы выиграли '+money(st.prize)+' сум!':st?.place?'Ваше место — '+st.place:st?'У вас нет ответов':'Итоги игры';
+ const heading='<div class="finish-meta"><b>'+icon('medal',st?.prize?st.place-1:0)+(trainer?'Кредитный комитет':'Викторина')+' №'+d.run+'</b>'+(count!=null?'<span>'+count+' '+unit+'</span>':'')+'</div>'+
+  '<h2 class="finish-title'+(st?.prize?' won':'')+'">'+title+'</h2>';
+ const prizeBar=d.top.length?'<div class="payouts" aria-label="Призовые места">'+d.top.map(w=>'<b>'+icon('medal',w.place-1)+money(w.prize)+'</b>').join('')+'<span>сум</span></div>':'';
+ function row(s,extra=false){
+  const mine=s.no===me?.no,fullName=esc(s.name)+' №'+s.no;
+  return '<tr'+(mine?' aria-current="true"':'')+' class="'+(mine?(s.prize?'mine won':'mine'):'')+(extra?' separate':'')+'">'+
+   '<td><b class="pos'+(s.prize?' award'+s.place:'')+'">'+(s.place||'–')+'</b></td>'+
+   '<th scope="row" title="'+fullName+'"><div><span>'+esc(s.name)+'</span>'+(mine?'<em>Вы</em>':'')+'<small>№'+s.no+'</small></div></th>'+
+   (trainer?'<td>'+cash(s.profit).replace(' млн','')+'</td>':'')+
+   '<td>'+s.score+'/'+d.total+'</td><td>'+sec(s.time)+'</td><td class="award-sum">'+(s.prize?money(s.prize):'—')+'</td></tr>';
+ }
+ const extra=st&&!leaders.some(w=>w.no===me.no);
+ const board=leaders.length||extra?'<table id="winners" aria-label="Рейтинг игроков"><thead><tr><th scope="col" aria-label="Место">#</th><th scope="col">Игрок</th>'+
+  (trainer?'<th scope="col" class="income" aria-label="Прибыль, млн сум"><span>Прибыль, </span>млн сум</th>':'')+
+  '<th scope="col" class="right-count">Верно</th><th scope="col" class="elapsed">Время, с</th><th scope="col" class="award-sum">Приз, сум</th></tr></thead>'+
+  '<tbody>'+leaders.map(s=>row(s)).join('')+'</tbody>'+
+  (extra?'<tbody class="personal">'+row({...st,name:me.name,no:me.no},true)+'</tbody>':'')+'</table>':'<p>Никто не ответил.</p>';
+ const ticket=me?.code?'<div class="ticket"><span>№'+me.no+' · '+(me.claimed?'Приз выдан':'Код ведущему')+'</span>'+(me.claimed?icon('check'):'<strong>'+esc(me.code)+'</strong>')+'</div>':'';
+ return '<section class="standings">'+heading+prizeBar+board+ticket+'</section>';
+}
 function draw(){
  const d=data,me=d.me,i=d.idx,done=d.phase==='finished',ask=d.phase==='ask',registered=!!me,choice=me?.answers.find(a=>a[0]===i),trainer=d.variant==='trainer',total=d.total||10,windowSec=(d.windowMs||20000)/1000;
  const keyTag=[d.variant,d.run,d.phase,i,me?.no,me?.total,me?.claimed,d.canJoin,d.rev].join(':');
@@ -401,11 +526,9 @@ function draw(){
   $('stage').dataset.view=mode;
   dialog.innerHTML=html;dialog.scrollTop=0;dialog.classList.remove('appear');void dialog.offsetWidth;dialog.classList.add('appear')
  }
- const scoreLine=s=>(trainer?cash(s.profit)+' сум · ':'')+s.score+'/'+total+' · '+sec(s.time)+' с';
  if(done){
   if(lastEnded!==d.run){lastEnded=d.run;stampEnd=Date.now()}
-  world(99,0);const st=me?.stats;
-  view('done','<div class="label">'+icon('medal')+(trainer?'Кредитный комитет':'Викторина')+' №'+d.run+'</div><h2>Победители</h2><div id="winners">'+(d.top.map(w=>'<div class="winner"><b>'+w.place+'. '+esc(w.name)+' <small>№'+w.no+'</small></b><strong>'+w.prize.toLocaleString('ru')+' сум</strong><span>'+scoreLine(w)+'</span></div>').join('')||'<p>Пока нет победителей.</p>')+'</div>'+(st?'<section class="receipt"><b>'+esc(me.name)+' · №'+me.no+(st.place?' · Место '+st.place:' · Нет ответов')+'</b><p>'+scoreLine(st)+'</p>'+(me.code?'<b>'+(me.claimed?'Приз выдан':'Код ведущему '+me.code)+'</b>':'')+'</section>':'')+'<p class="info">'+(trainer?'Сначала прибыль, затем точность и зачётное время.':'Пропуск добавляет '+windowSec+' с.')+'</p>');return
+  world(99,0);view('done',standings(d));return
  }
  if(!registered&&d.canJoin){
   if($('nick')&&$('nick').dataset.run===String(d.run)){$('format').textContent=trainer?'Кредитный комитет • 15 заявок':'Викторина • 10 вопросов';return}
