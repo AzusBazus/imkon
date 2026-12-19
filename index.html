@@ -1,1 +1,455 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Imkon · Первый заказ</title><style>body{background:#092e33;color:#effffa;font:20px/1.5 system-ui;max-width:590px;margin:12vh auto;padding:24px}b{color:#a7ed96}h1{font-size:44px}</style><b>Imkon</b><h1>Первый заказ</h1><p>Десять вопросов по выступлению. Откройте страницу перед началом, чтобы получить номер игрока.</p><button onclick="location.reload()" style="font:inherit;padding:10px 20px">Обновить</button></html>
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12162a">
+<meta name="robots" content="noindex">
+<title>Первый заказ · Imkon</title>
+<style>
+:root{color-scheme:dark;--cream:#fff3d7;--gold:#ffc35b;--aqua:#61ebca;--ink:#191c35;--pale:#c1c3da}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 38% 20%,#263455,transparent 66%),#101426;color:var(--cream);display:grid;place-items:center;font:17px/1.38 -apple-system,BlinkMacSystemFont,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(100%,510px);padding:12px; padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+header,.row,.who,.amount,.time,#scorebar{display:flex;align-items:center;justify-content:space-between}
+header{padding:0 3px 12px;min-height:46px}
+.logo{display:flex;gap:8px;align-items:center;font:bold 23px/1 system-ui;letter-spacing:-1px}
+.cup{display:inline-block;background:var(--aqua);width:18px;height:13px;box-shadow:0 -3px var(--cream),0 3px 0 -2px var(--aqua);position:relative;margin:4px 6px 0 0}
+.cup:after{content:'';position:absolute;top:0;right:-6px;border:3px solid var(--aqua);height:5px;width:4px}
+.cup:before{content:'';position:absolute;bottom:19px;left:5px;width:2px;height:4px;background:var(--cream);box-shadow:6px 0 var(--cream)}
+#status,.eyebrow,#pts,.who span,.hint,#until,.time,.info{font:700 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.55px;color:var(--pale)}
+#status{letter-spacing:1.6px;font-size:11px}
+.game{background:var(--ink);box-shadow:0 0 0 3px #080f23,0 6px 0 3px #080f23,0 24px 50px #080f2366;border:2px solid #495171}
+.board{background:#183551;position:relative}
+canvas{display:block;image-rendering:pixelated;width:100%;height:auto}
+#scorebar{padding:12px 18px;background:#0e142b;gap:18px}
+#steps{display:flex;gap:4px;flex:1}
+#steps i{background:#363956;flex:1;height:8px;display:block}
+#steps .win{background:var(--aqua);box-shadow:inset 0 -2px #249089}
+#steps .miss{background:#fa8162}
+#steps .on{background:var(--gold)}
+#pts{color:var(--cream);font-size:14px}
+#dialog{padding:21px 20px 22px;min-height:320px;display:flex;flex-direction:column;justify-content:flex-start;gap:14px}
+h1,h2,p{margin:0;text-wrap:pretty}
+h1{color:var(--cream);font-size:clamp(32px,9.8vw,50px);font-weight:900;letter-spacing:-.055em;line-height:1.03;text-shadow:0 3px #a64e39,0 5px #0a0e24;margin-top:-5px}
+h2{font-size:clamp(19px,5.4vw,24px);letter-spacing:-.03em;line-height:1.23}
+p{font-size:17px;color:#f4ecdf}
+.eyebrow{letter-spacing:1.65px;color:var(--gold)}
+.info{font:500 15px/1.4 system-ui;letter-spacing:0}
+.who{gap:6px}
+.who b,.good{color:var(--aqua)}
+.who b{font-size:19px}
+.bad{color:#ff9275}
+.who span{text-transform:uppercase;text-align:right;font-size:11px}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:var(--cream);background:#303654;border:2px solid #555e85;box-shadow:0 4px #0c1023,inset 0 2px #ffffff0a;min-height:52px;font-family:inherit;font-size:16px;font-weight:700;line-height:1.22;padding:10px 12px;border-radius:4px;transition:transform .09s,background .16s}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+button:active{transform:translateY(3px);box-shadow:none}
+.gold{background:var(--gold);border-color:#ffe088;color:#251930;box-shadow:0 4px #b85e2b,0 6px #0c1023}
+.actions{margin-top:auto;padding-top:4px;display:grid;gap:13px}
+.actions button{display:flex;justify-content:space-between;align-items:center;padding-inline:17px;font-size:17px}
+.actions span{font:bold 15px Menlo,monospace}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:auto;padding-top:4px}
+.choices button{min-height:65px;padding:9px;overflow-wrap:anywhere}
+#reset{background:none;box-shadow:none;border:0;min-height:32px;font:500 14px system-ui;color:var(--pale);padding:0 5px}
+.hint{text-align:center;font:500 14px/1.4 system-ui;letter-spacing:0;padding-top:2px}
+#until{font-size:23px;color:var(--aqua);margin-top:20px}
+.time{gap:13px}
+.time div{height:6px;flex:1;background:#373953}
+.time i{display:block;background:var(--gold);height:100%;transition:width .16s linear}
+.receipt{padding:18px;background:var(--cream);color:#312b42;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.receipt p{color:#312b42;font:15px/1.36 Menlo,monospace}
+.receipt .eyebrow{color:#086755;margin-bottom:6px}
+.amount{border-block:2px dashed #c8b4a1;margin:13px 0;padding:8px 0}
+.amount strong{font-size:25px}
+.appear{animation:in .16s ease-out}
+@keyframes in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.sum{font-size:clamp(27px,7vw,36px)}
+.style2 button,.style7 button{font-family:Menlo,monospace;color:var(--aqua);background:#162235}
+.style2 button{font-size:22px;letter-spacing:.06em}
+.style3 button{color:#201e33;background:#f8ecd1;border-color:#e5c598;border-top:10px solid #e86b51}
+.style6 button{color:#352126;background:linear-gradient(90deg,#e6ab64 9%,#ad5136 9%,#ad5136 13%,#e6ab64 13%);border-color:#f0bf83;border-top-width:6px;padding-left:19px}
+@media (min-width:860px) and (max-width:1060px){
+ #dialog{padding:20px;gap:14px;min-height:383px}p{font-size:16px}h2{font-size:21px}.choices button{min-height:61px;font-size:15px}
+ canvas{object-fit:cover;object-position:36% 50%}
+}
+@media (hover:hover){button:hover{color:white;background:#41496d;border-color:#7e89b6}.gold:hover{color:#251930;background:#ffd77e;border-color:#fff3cc}}
+@media (min-width:860px){
+ main{width:min(1130px,95vw)}
+ .game{display:grid;grid-template-columns:55fr 45fr;align-items:stretch}
+ .board{display:flex;align-items:stretch;flex-direction:column;justify-content:center;min-height:400px;background:#10162a;overflow:hidden}
+ canvas{width:100%;height:0;object-fit:fill;flex:1;min-height:0}
+ #dialog{padding:32px;gap:19px;justify-content:center;min-height:446px}
+ .actions,.choices{margin-top:0}
+ .choices{padding-top:12px}
+ .choices button{min-height:76px;font-size:17px}
+ .hint{text-align:left}
+ h1{font-size:clamp(34px,4.3vw,49px)}
+ h2{font-size:25px}
+ p{font-size:19px}
+ header{padding-bottom:19px}
+ #status{font-size:13px}
+}
+@media (max-width:859px) and (max-height:735px){
+ main{padding:8px 11px 14px;max-width:440px}
+ header{min-height:38px;padding-bottom:8px}
+ #dialog{min-height:272px;gap:10px;padding:15px 16px 18px}
+ .info,.hint{font-size:13px}
+ h2{font-size:18px}
+ p{font-size:15px}
+ .choices button{min-height:51px;padding:7px;font-size:15px}
+ #scorebar{padding:8px 14px}
+ .actions button{min-height:44px;font-size:15px}
+}
+@media (max-height:520px) and (orientation:landscape){.game{display:grid;grid-template-columns:42% 58%}main{max-width:850px;width:97vw}.board{align-self:center}#dialog{padding:10px;min-height:260px}.choices button{min-height:42px}}
+@media (orientation:portrait) and (max-height:665px){
+ main{padding-top:4px;padding-bottom:10px}#dialog{min-height:240px;padding:12px 13px 15px;gap:8px}
+ .board canvas{height:min(28svh,155px);object-fit:cover;object-position:50% 68%}
+ .receipt{padding:12px}.receipt p{font-size:14px}.amount{margin:8px 0;padding:4px 0}
+ .actions button{padding:8px 12px;font-size:15px}.choices button{min-height:50px}
+ .actions{gap:10px}.who b{font-size:17px}#status{letter-spacing:0}
+ .choices{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#status{max-width:65%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;letter-spacing:.7px;font-size:14px}
+#network{position:fixed;top:0;left:0;right:0;padding:10px;background:#ffbe60;color:#13172c;text-align:center;font-size:15px;font-weight:bold;z-index:10}
+#join{display:grid;gap:9px}label{font-size:15px;color:var(--pale)}
+#nick{width:100%;border-radius:4px;padding:12px;background:#11172d;border:2px solid #545e88;color:var(--cream);font:18px system-ui}
+#nick:focus{outline:2px solid var(--aqua)}
+#notice:empty{display:none}#notice{color:#ffb986;font-size:15px}
+#until{font-size:17px;margin:0;text-transform:none;letter-spacing:.1px}
+.winner{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border-bottom:1px dashed #576488;padding:6px 0;font-size:16px}.winner strong{color:var(--gold);font-size:15px}.winner b,.receipt{overflow-wrap:anywhere}.winner span{grid-column:1/-1;color:#b8c4df;font-size:14px}
+.receipt{padding:13px;font-size:16px}.receipt p{margin:6px 0}
+#dialog h2{overflow-wrap:anywhere}.info{font-size:15px}
+@media(min-width:860px){#dialog{gap:15px;padding:24px}canvas{object-fit:cover;object-position:32% 50%}}
+@media(max-height:780px) and (orientation:portrait){#dialog{gap:10px;padding:15px} .info{font-size:14px}#join{gap:6px}#join button{min-height:43px}#nick{font-size:16px;padding:9px}}
+</style>
+<main>
+<header><div class="logo"><i class="cup"></i>Imkon</div><span id="status"></span><button hidden id="reset">В меню</button></header>
+<div class="game">
+<div class="board"><canvas width="320" height="194" id="street" role="img" aria-label="Улица Чиланзара, кофейня у метро и герои игры"></canvas>
+<div id="scorebar" hidden><div id="steps"></div><span id="pts">★ <span id="total"></span></span></div></div>
+<div id="dialog" aria-live="polite"></div>
+</div>
+<noscript>Для игры включите JavaScript в браузере.</noscript>
+</main>
+<script>
+// Imkon • original 320 × 194 pixel street. All sprites are drawn locally.
+function makeStreet(canvas) {
+ const ctx=canvas.getContext("2d",{alpha:false});
+ if(!ctx)return ()=>{};
+ const W=320,H=194, dark='#212337',shadow='#41344a',milk='#fff1c4',gold='#ffb747',tile='#0b807d';
+ let g=ctx,seed=11;
+ function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n}
+ function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.floor(x),Math.floor(y),Math.floor(w),Math.floor(h))}
+ function dot(x,y,c){R(x,y,1,1,c)}
+ function oval(x,y,rx,ry,c){
+  for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(1-j*j/(ry*ry)));R(x-w,y+j,w*2+1,1,c)}
+ }
+ function line(x,y,X,Y,c){let n=Math.max(Math.abs(X-x),Math.abs(Y-y));for(let i=0;i<=n;i++)dot(Math.round(x+(X-x)*i/n),Math.round(y+(Y-y)*i/n),c)}
+ const letters={
+  'К':'101101110101101','О':'111101101101111','Ф':'010111111111010','Е':'111100110100111',
+  'Б':'111100111101111','А':'010101111101101','Н':'101101111101101','П':'111101101101101',
+  'Р':'110101110100100','Я':'111101111011101','М':'101111111101101','И':'101101111111101',
+  'Т':'111010010010010','З':'111001011001111','Д':'010101101111101','Ы':'101101111111111',
+  '1':'010110010010111','2':'111001111100111','3':'111001011001111','4':'101101111001001','5':'111100111001111',
+  '6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111','0':'111101101101111',
+  '!':'010010010000010','+':'000010111010000'
+ };
+ function sign(str,x,y,c,z=1){x-=Math.floor((str.length*4-1)*z/2);for(let l of str){let bits=letters[l]||'';for(let i=0;i<15;i++)if(+bits[i])R(x+i%3*z,y+Math.floor(i/3)*z,z,z,c);x+=4*z}}
+ function light(x,y,r){oval(x,y,r,r,'#ffcf5812');oval(x,y,r>>1,r>>1,'#ffd6662a');R(x-1,y-1,3,3,gold);dot(x,y,'#fffeda')}
+ function cloud(x,y,k,c){for(let [a,b,w,h] of [[0,0,52,2],[5,-2,35,2],[11,-4,22,2],[15,-7,13,3],[18,-9,6,2],[32,-3,5,1],[45,-2,4,2],[-8,3,10,1],[29,4,18,1]])R(x+a*k,y+b*k,w*k,h*k,c)}
+ function sky(d){
+  let p=[
+  ['#66c7d3','#b1e2ce','#ffe4ac','#ffeeda','#a2bab9','#7da0aa','#567792'],
+  ['#ed8472','#ffb471','#ffe196','#ffdd9b','#c38d92','#967389','#655674'],
+  ['#343467','#845380','#e9887a','#ed9783','#8e5e82','#594977','#3c3b61']
+  ][d];
+  for(let y=0;y<100;y++){let k=Math.min(1.99,y/33),a=parseInt(p[Math.floor(k)].slice(1),16),b=parseInt(p[Math.floor(k)+1].slice(1),16),c=[16,8,0].map(v=>Math.round(((a>>v)&255)*(1-k%1)+((b>>v)&255)*(k%1)));R(0,y,W,1,'rgb('+c.join(',')+')')}
+  if(d==2)for(let i=0;i<75;i++)dot(rnd(320),rnd(42),rnd(2)?milk:'#ffb391')
+  let sx=[115,114,139][d],sy=[28,40,25][d];oval(sx,sy,23,23,'#fff19225');oval(sx,sy,18,18,'#fff39035');oval(sx,sy,d==2?10:14,d==2?10:14,'#fff6c4')
+  if(d==2)oval(sx-4,sy-3,9,9,'#5b4276')
+  cloud(8,29,1,p[3]);cloud(74,12,1,p[3]);cloud(123,44,1,p[3]);cloud(195,24,1,p[3]);cloud(265,38,2,p[3]);cloud(61,49,1,p[3])
+  for(let i=0;i<2;i++)for(let x=0;x<W;x++){
+   let y=Math.floor(57+i*12+Math.sin(x/20+i*3)*6+Math.sin(x/6)*3+Math.sin(x/4)*1.5+rnd(2));R(x,y,1,99-y,p[4+i]);if(y<51)R(x,y,1,Math.min(4,51-y),p[3])}
+  for(let i=0;i<29;i++){let x=i*12+rnd(3),y=57+rnd(20),w=rnd(10)+9;R(x,y,w,45,p[5]);R(x,y,w,2,p[4]);R(x+w-4,y,4,45,p[6]);for(let j=0;j<4;j++)for(let a=2;a<w-5;a+=4)R(x+a,y+4+j*5,2,2,d&&rnd(3)==0?milk:p[6])}
+  // Tripod and observation decks on the skyline.
+  let c=p[6],x=65;R(x,5,1,50,c);R(x-1,20,3,33,c);R(x-2,28,5,4,p[3]);R(x-2,32,5,39,c)
+  for(let j of [-1,1])for(let i=0;i<3;i++)line(x+i-1,47,x+i-1+j*13,82,c);
+  for(let [v,w,h] of [[21,2,2],[34,4,4],[40,7,3],[43,6,3],[46,4,2],[54,4,2]]){R(x-w,v,w*2+1,h,c);R(x-w+1,v,w*2-1,1,p[3])}
+  dot(x,4,'#f35851')
+  for(let i=0;i<32;i++){let x=i*11,y=76-rnd(10);R(x,y,10+rnd(7),32,p[6]);R(x+3,y-3,2,3,p[6]);for(let a=2;a<=8;a+=3)if(rnd(2))R(x+a,y+4,2,3,d?gold:p[4])}
+  // Glazed turquoise dome, ribs and lantern.
+  x=257;R(x,19,1,44,'#77617a');R(x-2,22,5,2,gold);R(x-1,17,3,3,milk)
+  for(let j=0;j<23;j++){let w=Math.round(20*Math.sin(Math.pow(j/22,1.35)*1.84));R(x-w,28+j,w*2,1,'#27647a');R(x-w+1,28+j,Math.floor(w*1.46),1,'#1b9897');R(x-w+2,28+j,Math.floor(w*.6),1,'#4bcaba');for(let n=-3;n<=3;n++)dot(x+Math.round(w*n/4),28+j,n<0?'#b3ecc5':'#277084')}
+  R(x-17,51,34,24,'#407485');R(x-20,50,40,2,milk);for(let i=-15;i<=15;i+=5){R(x+i,54,3,7,'#234a66');dot(x+i+1,53,milk)}
+  R(0,93,W,47,'#345062')
+ }
+ function leaves(x,y,r,pal){
+  oval(x,y,r,r,pal[0]);for(let i=0;i<22;i++){let a=rnd(628)/100,d=rnd(r+2),xx=x+Math.round(Math.cos(a)*d),yy=y+Math.round(Math.sin(a)*d);oval(xx,yy,3+rnd(4),3+rnd(3),pal[Number(yy<y+3)+Number(yy<y-3&&rnd(3)>0)])}
+  for(let i=0;i<r*4;i++){let a=rnd(628)/100,d=rnd(r+1);R(x+Math.round(Math.cos(a)*d),y-2+Math.round(Math.sin(a)*d),rnd(3)+1,1,pal[rnd(3)+1])}
+ }
+ const greens=['#154352','#186061','#21846b','#6db258'],sunny=['#185456','#27784d','#76a445','#cecf59'];
+ function tree(x,y,s,pal){
+  oval(x,138,14,3,'#362d4d83');R(x-4,y,8,139-y,shadow);R(x-3,y,2,137-y,'#ac5c43');R(x+1,y,1,137-y,'#703b3b')
+  for(let a of [-1,1])for(let i=0;i<4;i++)line(x+i-2,y+25,x+i+a*17,y+5,shadow)
+  leaves(x-s,y+6,s,pal);leaves(x+s,y+7,s-1,pal);leaves(x,y-6,s+2,pal);leaves(x-4,y+1,s,pal)
+ }
+ function road(){
+  R(0,137,W,32,'#c98d75');R(0,141,W,24,'#f2bb85')
+  for(let i=0;i<4;i++){let y=141+i*6;R(0,y,320,1,'#de9875');for(let x=i%2*9;x<320;x+=18){R(x,y,1,6,'#df9f79');R(x+1,y+1,16,1,'#ffd499');if(rnd(3)==0)R(x+4,y+2,6,2,'#edaa7c')}}
+  R(0,165,W,2,milk);R(0,169,W,28,'#46415b');R(0,169,W,3,'#2c2e46')
+  for(let x=0;x<W;x+=14){R(x,167,1,2,shadow);if(x%28==0)R(x,166,14,3,'#766079')}
+  for(let i=0;i<140;i++)R(rnd(320),172+rnd(24),rnd(5)+1,1,'#57506a')
+  for(let i=0;i<16;i++)R(i*23,187,13,2,'#efb97c')
+  for(let i=0;i<4;i++)for(let j=0;j<5;j++)R(90+i*17-j*2,174+j*5,12,3,'#f4d9aa')
+ }
+ function metro(){
+  let x=23;R(x,93,67,45,dark);R(x+4,100,59,34,'#253851')
+  for(let i=0;i<7;i++){R(x+4,118+i*3,59,2,['#41455c','#575472','#75657b','#867282','#987f83','#ad8e86','#d4a17b'][i])}
+  for(let a of [0,61]){R(x+a,92,6,47,'#236372');R(x+a,98,2,39,'#4baba0');R(x+a-1,132,8,7,'#164259')}
+  R(x-5,89,77,10,dark);R(x-4,89,75,7,'#12978e');R(x-4,88,75,2,'#77e6bd');R(x+4,99,58,2,milk)
+  oval(56,88,14,14,dark);oval(56,88,12,12,'#117ca1');oval(56,88,10,10,'#1c536e')
+  for(let i=0;i<3;i++){R(49+i,82,1,13,milk);R(61+i,82,1,13,milk);line(49+i,82,55+i,91,milk);line(61+i,82,55+i,91,milk)}
+  for(let a of [0,1]){let xx=x+7+a*53;R(xx,119,2,19,'#8798a1');for(let i=0;i<3;i++)line(xx,119+i,xx+(a?10:-10),136+i,i?'#755568':milk)}
+ }
+ function pot(x,y){R(x-5,y-9,11,9,shadow);R(x-4,y-7,8,6,'#cf6547');R(x-5,y-9,10,2,'#ffab59');leaves(x,y-14,4,greens);for(let a of [-6,-4,2,6]){R(x+a,y-16+rnd(5),3,3,rnd(2)?'#ff8467':gold)}}
+ function shop(type,open){
+  let x=163;let sw=[['#0b766a','#23b592','#04515b','КОФЕ'],['#b64937','#ff8050','#892f35','ПЕКАРНЯ'],['#264877','#4588ac','#203451','БАНК']][type];
+  R(x-2,72,111,68,dark);R(x,76,106,62,'#a85244');R(x,78,95,60,'#ee9157')
+  for(let i=0;i<60;i++)R(x+rnd(93),82+rnd(53),4,2,rnd(2)?'#ffb761':'#c9704c')
+  R(x-5,69,117,9,dark);R(x-4,68,115,3,'#ffe092');R(x-4,71,115,3,sw[1]);R(x-2,74,110,2,sw[0]);
+  R(x+70,58,23,10,'#314054');R(x+71,57,21,9,'#cdd9ba');R(x+73,59,10,5,'#618286');R(x+86,58,4,7,'#8bad9d')
+  R(x+12,53,66,22,dark);R(x+13,54,64,20,sw[0]);R(x+15,56,60,16,sw[2]);sign(sw[3],x+45,59,milk,2)
+  R(x+6,89,63,42,shadow);R(x+9,94,57,28,'#392c43');R(x+73,90,26,49,dark);R(x+75,93,22,45,sw[2]);R(x+77,99,18,28,open?'#ffb650':'#487789');R(x+78,101,16,22,open?'#bc6441':'#345468');R(x+77,111,18,2,sw[2]);R(x+93,118,2,5,milk)
+  if(open){
+   R(x+10,98,55,18,'#914039');R(x+11,100,53,10,'#f28a3c');R(x+10,110,56,2,'#612e37')
+   for(let i=0;i<7;i++){R(x+12+7*i,104,4,6,i%2?milk:'#593748');R(x+12+7*i,103,4,1,'#542d36')}
+   for(let j of [17,52]){R(x+j,94,1,9,dark);R(x+j-3,101,7,2,shadow);light(x+j,104,8)}
+   R(x+12,112,18,11,'#573d4f');R(x+13,112,16,3,'#b8decb');R(x+13,115,12,2,'#668fa0');R(x+16,118,3,3,milk)
+   R(x+32,115,29,9,'#632e3b');for(let j=0;j<4;j++){R(x+34+j*7,116,5,5,type==1?gold:milk);R(x+33+j*7,115,7,2,type==1?milk:'#632e3b')}
+  }else{for(let y=96;y<123;y+=4){R(x+8,y,59,3,'#58637a');R(x+8,y,59,1,'#8e9695')}R(x+30,119,11,2,milk)}
+  R(x+3,122,69,5,dark);R(x+3,121,69,3,'#ffca76');R(x+6,127,63,11,sw[2]);for(let i=0;i<10;i++)R(x+7+i*6,128,4,9,sw[0])
+  for(let j=0;j<11;j++){let xx=x-4+j*10;R(xx,79,10,13,j%2?milk:sw[1]);R(xx,92,10,4,j%2?'#e9b872':sw[0]);R(xx+1,96,8,2,j%2?'#e9b872':sw[2])}
+  R(x-5,78,112,2,dark);R(x-5,90,112,2,'#4d254737');R(x+102,79,5,59,sw[2])
+  pot(x+102,142);pot(x+1,143)
+ }
+ function lamp(x){R(x-2,87,4,55,dark);R(x-5,136,10,7,dark);R(x-3,130,6,8,dark);R(x-6,78,12,14,dark);R(x-4,79,8,11,'#ffbf55');R(x-3,79,6,9,milk);R(x-7,76,14,3,dark);R(x-4,74,8,3,dark);R(x-1,71,2,4,dark);light(x,84,15)}
+ function cable(x1,y1,x2,y2,dip){
+  for(let x=x1;x<x2;x++){let k=(x-x1)/(x2-x1),y=Math.floor(y1+(y2-y1)*k+4*dip*k*(1-k));dot(x,y,shadow);if((x-x1)%13==4){R(x-1,y,3,3,dark);light(x,y+4,5)}}
+ }
+ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+ let time=0,who=0,day=1,step=-1,correct=0,mark=0,start=0,frame=0,tip=0;
+ let walkX=39,previousX=39,destX=39,walkAt=-2000;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function background(){
+  g=bg.getContext('2d');seed=127;sky(day);road();
+  for(let i=0;i<10;i++){let x=rnd(165);leaves(x,120+rnd(6),10,greens)}
+  tree(7,65,17,greens);tree(308,62,21,greens);tree(119,76,14,sunny);
+  metro();shop([1,2,3,7,8,9].includes(step)?([2,8].includes(step)?1:2):0,step<0||step>=1);
+  lamp(145);pot(18,142);pot(96,141)
+  R(103,129,30,6,'#703f45');R(104,130,28,1,'#e99b51');R(102,136,32,3,'#6e3e41');R(105,139,3,4,dark);R(128,139,3,4,dark)
+  cable(-7,44,146,75,18);cable(146,75,175,52,3);cable(175,52,320,15,10)
+  if(day===2){R(0,80,320,114,'#36277632');for(let i=0;i<11;i++)light(164+i*10,95,5);light(145,83,21)}
+  g=ctx;
+ }
+ // Character palettes, walk cycles, counter props, and courier.
+ const people=[
+ ['#193e64','#3470aa','#292039','#edb17d','#fff3cd'], // loan officer
+ ['#087062','#0ab98f','#4c2532','#ffba82','#ffe285'],
+ ['#ab3751','#ff6972','#422238','#ffd497','#fff1cf'],
+ ['#9a4238','#fa7933','#272139','#c7865d','#fed151'],
+ ['#474474','#8071ca','#683341','#e9a56c','#c7edef'],
+ ['#815224','#ef9f30','#322545','#f4b488','#fce8b8']
+ ];
+ function person(x,y,id,k=1,walk=false,prop=0,dir=1){
+  const [coat,body,hair,skin,trim]=people[id],leg=walk?[0,1,0,-1][Math.floor(time/135)%4]:0;
+  g.save();g.translate(Math.floor(x),Math.floor(y));g.scale(dir*k,k);
+  R(-5,0,11,1,'#35243f55');R(-4,-1,8,1,'#35243f55');
+  for(let i of [-1,1]){R(i*2-1,-5,3,4,dark);R(i*2-1+i*leg,-2,3,2,dark);R(i*2+i*leg,-1,2,1,'#755266')}
+  g.translate(0,leg?-1:0);
+  R(-4,-10,8,7,dark);R(-3,-11,6,7,coat);R(-1,-10,4,6,body);R(0,-10,2,2,trim);R(1,-8,1,3,id===0?'#f66946':trim)
+  R(-5,-9,2,5,coat);R(-5,-6+leg,2,2,skin);R(3,-9,2,4,body);R(4,-6-leg,1,2,skin)
+  if(id===1||id===2){R(-6,-15,3,6,hair);R(-7,-12,3,5,hair);R(-6,-8,2,1,trim);R(-5,-19,5,3,hair)}
+  let b=(Math.floor((time+id*368)/925)%2);g.translate(0,b);
+  R(-5,-17,10,6,dark);R(-4,-19,8,10,hair);R(-3,-20,6,2,hair);R(-2,-16,7,5,skin);R(-1,-11,5,1,skin)
+  R(-4,-14,2,2,skin);R(-3,-17,7,2,hair);R(-3,-15,2,1,hair);R(3,-16,2,1,hair);R(-3,-18,4,1,'#ffffff22')
+  if(time%3300<3150){dot(0,-14,dark);dot(3,-14,dark)}
+  dot(2,-12,'#a65043');dot(-1,-13,'#ff8862')
+  if(id===0){R(-1,-15,6,1,dark);R(-1,-14,1,2,dark);R(1,-14,2,2,dark);R(4,-14,1,2,dark)}
+  if(id===1){R(-5,-17,8,1,'#ffc353');R(-4,-19,2,2,'#ffc353');dot(-3,-12,gold)}
+  if(id===2){R(-5,-19,10,3,milk);R(-4,-21,8,2,milk);R(-2,-22,4,2,milk)}
+  if(id===3){R(-5,-20,9,4,body);R(-4,-21,6,1,body);R(-4,-17,11,2,coat);R(0,-20,2,2,trim)}
+  g.translate(0,-b)
+  if(prop==1){R(2,-8,5,6,'#704333');R(3,-7,3,4,milk);R(4,-6,2,1,'#986c66');dot(5,-4,tile)}
+  if(prop==2){R(3,-9,4,5,milk);R(3,-7,4,2,tile);R(2,-10,6,1,shadow)}
+  if(prop==3){R(1,-9,8,5,'#e68d45');R(0,-10,10,2,milk);R(4,-10,2,6,'#ee4c41')}
+  g.restore()
+ }
+ function van(x,y){
+  g.save();g.translate(Math.floor(x),y)
+  R(-1,-3,61,3,'#27273d');R(0,-29,43,23,dark);R(1,-28,41,23,'#dc7641');R(1,-28,41,17,'#ffda83');R(2,-27,40,2,milk)
+  R(42,-21,12,16,dark);R(54,-17,4,12,dark);R(41,-12,20,8,dark);R(42,-11,18,6,'#e64b31');R(44,-19,9,7,'#4d91a1');R(44,-19,7,2,milk);R(54,-16,2,5,'#75a797')
+  R(0,-7,60,3,dark);R(2,-7,56,1,'#cd6c45');R(58,-10,3,3,milk)
+  for(let p of [11,48]){oval(p,-5,5,5,dark);oval(p,-5,2,2,'#c5ccbe');dot(p,-5,shadow)}
+  R(16,-22,11,7,'#af5430');R(15,-23,13,2,milk);R(21,-23,2,8,'#ff7545');g.restore()
+ }
+ function markNPC(x,y){
+  let v=mark<0?'#fa8064':mark? '#86f4ac':gold
+  y+=Math.round(1.4*Math.sin(time/290));R(x-7,y-7,15,14,dark);R(x-6,y-8,13,16,dark);R(x-6,y-6,13,12,v);R(x-2,y+6,5,3,dark);R(x-1,y+6,3,3,v);dot(x,y+9,dark)
+  if(mark===1){line(x-4,y,x-1,y+3,dark);line(x-1,y+3,x+4,y-3,dark);line(x-4,y-1,x-1,y+2,dark);line(x-1,y+2,x+4,y-4,dark)}
+  else if(mark===-1){line(x-3,y-3,x+3,y+3,dark);line(x+3,y-3,x-3,y+3,dark)}
+  else sign('!',x,y-5,dark,2)
+ }
+ function paint(now){
+  time=reduce?1400:now;
+  g.drawImage(bg,0,0)
+  let tick=Math.floor(time/150)
+  if(day!==2)for(let i=0;i<3;i++){let x=(tick+i*11)%380-18,y=24+i*4,h=(tick+i)%4<2?2:0;line(x,y-h,x+2,y,shadow);line(x+2,y,x+4,y-h,shadow)}
+  for(let i=0;i<10;i++){let x=(i*41+Math.floor(time/160))%320,y=25+(i*34+Math.floor(time/90))%134;R(x,y,2,1,day===2?milk:gold)}
+  let progress=reduce?1:Math.min(1,(now-walkAt)/850);
+  walkX=Math.floor(previousX+(destX-previousX)*progress)
+  const intro=step===-1,final=step===10,scene=step===5||step===6, active=step===1?202:step<2?80:202;
+  if(intro||step>=1){
+   person(255,144,step==2?5:4,1,false,2,-1)
+   for(let i=0;i<3;i++){let n=(tick+i*4)%13;R(181+Math.sin(n*.7)*2,115-n,2,2,'#fff4d084')}
+  }
+  if(step>=4||intro)person(127,148,5,1,false,2,-1);
+  if(intro||final||step>=7){person(278,154,3,2,false,3,-1);person(230,145,2,1,false,3,1)}
+  if(step===0)person(228,146,5,1,false,0,-1)
+  if(scene||intro||final)van((intro?166:18)+(scene?Math.max(0,Math.floor((650-(now-start))/9))*-1:0),193)
+  else if(!reduce){let vx=(Math.floor(time/46)+129)%620-90;if(vx<320)van(vx,193)}
+  person(active,157,who,2,false,who===3||who===2?3:who===1&&step!==0?2:0,-1)
+  person(walkX,163,0,2,progress<1,1,progress<1?Math.sign(destX-previousX)||1:1)
+  if(!final)markNPC(active,99)
+  if(final||intro)person(108,163,1,1,false,2,1)
+  if(mark===1||final){
+   const delta=now-tip;
+   for(let i=0;i<32;i++){let x=(i*149+Math.floor(time/90))%320, y=final?(i*19+Math.floor(time/30))%184:Math.round(108-(i%9+2)*.015*delta+.00006*delta*delta);if(final||y<158)R(x,y,2,3,[milk,gold,'#64e9cf','#f96751'][i%4])}
+  }
+ }
+ let last=-Infinity
+ function animate(t){if(t-last>=62){last=t;paint(t)}frame=requestAnimationFrame(animate)}
+ if(!reduce)frame=requestAnimationFrame(animate)
+ return (s,npc,points,feedback=0)=>{
+  let now=performance.now();
+  if(s!==step||!frame){previousX=walkX;destX=s===1?153:s<2?39:153;walkAt=now;start=now}
+  step=s;who=npc;correct=points;mark=feedback;day=s<0?1:s<4?0:s<7?1:2;tip=now;
+  if(reduce)start-=1000;
+  background();paint(now)
+ }
+}
+
+const API='https://imkon-score.truecurlew10.chatgpt.site/api', $=i=>document.getElementById(i),world=makeStreet($('street')),dialog=$('dialog');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),sec=x=>(x/1000).toFixed(3).replace('.',','),num=n=>String(n).padStart(2,'0');
+const chars=[1,4,2,4,1,3,3,4,2,4],freshKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+let key,name='',storage=true;
+try{
+ key=localStorage.getItem('imkon.v2')||document.cookie.match(/(?:^|; )imkon2=([0-9a-f]{48})/)?.[1]||freshKey();
+ localStorage.setItem('imkon.v2',key);document.cookie='imkon2='+key+'; Max-Age=86400; Path=/; Secure; SameSite=Lax';
+ name=localStorage.getItem('imkon.nick')||'';
+}catch{storage=false;key=key||freshKey()}
+let data,stamp=0,latency=0,waiting=false,timer,tag='',pending=null,fast=false,lastFail=0,tries=0,lastEnded=0;
+const banner=document.createElement('div');banner.id='network';banner.setAttribute('role','status');document.body.appendChild(banner);
+function warn(text=''){banner.textContent=text;banner.hidden=!text}
+function localLeft(){return Math.max(0,(data?.left||0)-(performance.now()-stamp)-latency)}
+function draw(){
+ const d=data,me=d.me,i=d.idx,done=d.phase==='finished',ask=d.phase==='ask',registered=!!me,choice=me?.answers.find(a=>a[0]===i);
+ const keyTag=[d.run,d.phase,i,me?.no,me?.total,me?.claimed,d.canJoin,d.rev].join(':');
+ if(tag===keyTag){
+  if($('joined'))$('joined').textContent=d.count;
+  return
+ }
+ tag=keyTag;
+ $('scorebar').hidden=!me||d.phase==='lobby'||done;
+ $('status').textContent=done?'ИТОГИ':me?'№'+me.no+'  '+me.name:'ТАШКЕНТ';
+ $('steps').innerHTML=chars.map((_,j)=>'<i class="'+(me?.answers.some(a=>a[0]===j)?(me.answers.find(a=>a[0]===j)[2]===0?'miss':me.answers.find(a=>a[0]===j)[2]==null?'on':'win'):ask&&i===j?'on':j<=i?'miss':'')+'"></i>').join('');
+ $('pts').textContent='★ '+(me?.answers.filter(a=>a[2]===1).length||0)+' / 10';
+ function view(html){dialog.innerHTML=html;dialog.classList.remove('appear');void dialog.offsetWidth;dialog.classList.add('appear')}
+ if(done){
+  if(lastEnded!==d.run){lastEnded=d.run;stampEnd=Date.now()}
+  world(10,1,me?.stats.score||0);const st=me?.stats;
+  view('<div class="eyebrow">ИТОГИ ИГРЫ №'+d.run+'</div><h2>Победители</h2><div id="winners">'+(d.top.map(w=>'<div class="winner"><b>'+w.place+'. '+esc(w.name)+' <small>№'+w.no+'</small></b><strong>'+w.prize.toLocaleString('ru')+' сум</strong><span>'+w.score+' из 10 · '+sec(w.time)+' с</span></div>').join('')||'<p>Нет верных ответов.</p>')+'</div>'+(st?'<section class="receipt"><b>'+esc(me.name)+' · №'+me.no+(st.place?' · Место '+st.place:' · Нет ответов')+'</b><p>Верно '+st.score+'/10 · '+sec(st.time)+' с</p>'+(me.code?'<b>'+(me.claimed?'Приз выдан':'Код для ведущего '+me.code)+'</b>':'')+'</section>':'')+'<p class="info">Время включает 18 с за каждый пропуск. Сохраните результат до следующего раунда.</p>');
+  return
+ }
+ if(!registered&&d.canJoin){
+  if($('nick')&&$('nick').dataset.run===String(d.run))return;
+  world(-1,1,0);
+  view('<div class="eyebrow">КОФЕЙНЯ У МЕТРО</div><h1>Первый заказ</h1><p>Вы решаете, как помочь Дильнозе открыть кофейню. Слушайте Imkon и примите 10 решений.</p><form id="join"><label for="nick">Имя или ник для таблицы победителей</label><input id="nick" required minlength="2" maxlength="20" autocapitalize="words" autocomplete="off" placeholder="Например, Малика7"><button id="enter" class="gold">Войти в игру</button></form><div id="notice" role="alert"></div><p class="info">Призы 150 000, 100 000 и 50 000 сум. Одна попытка. Не закрывайте вкладку.</p>');
+  $('nick').value=name;$('nick').dataset.run=String(d.run);
+  $('nick').oninput=()=>name=$('nick').value;
+  $('join').onsubmit=e=>{e.preventDefault();name=$('nick').value.trim();if(!name)return;$('enter').disabled=true;$('notice').textContent='Входим…';pending={op:'join',run:d.run,name};request()};
+  if(!storage)$('notice').textContent='Сохранение отключено. Откройте страницу в обычном браузере.';
+  return
+ }
+ if(!registered){
+  world(-1,1,0);
+  view('<div class="eyebrow">ИГРА УЖЕ ИДЁТ</div><h2>Регистрация закрыта</h2><p>Здесь появятся три победителя сразу после финала. Если вы уже в игре, вернитесь во вкладку, где вы вошли.</p>');return
+ }
+ if(d.phase==='lobby'){
+  world(-1,1,0);
+  view('<div class="eyebrow">ИГРОК №'+me.no+'</div><h2>'+esc(me.name)+', вы в игре!</h2><p>Ждём ведущего. В игре <b id="joined">'+d.count+'</b>.</p><p>На каждое решение есть 18 секунд. Ответы нельзя менять.</p><p class="info">Побеждает тот, у кого больше верных ответов. При равенстве важна скорость. Пропуск добавляет 18 секунд. Сохраните эту вкладку.</p>');return
+ }
+ if(d.phase==='paused'){view('<div class="eyebrow">ПАУЗА</div><h2>Ждём ведущего</h2><p>Время ответа остановлено. Продолжим автоматически.</p>');return}
+ if(ask&&choice){
+  world(i,chars[i],me.total);
+  view('<div class="eyebrow good">ОТВЕТ СОХРАНЁН</div><h2>'+esc(d.prompt[4][choice[1]])+'</h2><p>'+(i===9?'Ждём итоги игры. Они появятся здесь.':'Слушайте дальше. Следующее задание появится само.')+'</p><div class="hint">Ответов '+me.total+' из 10</div>');return
+ }
+ if(ask){
+  const [npc,who,where,q,opts]=d.prompt;
+  world(i,npc,me.total);
+  view('<div class="who"><b>'+esc(who)+'</b><span>'+num(i+1)+' / '+esc(where)+'</span></div><h2>'+esc(q)+'</h2><div class="choices style'+i+'">'+opts.map((a,j)=>'<button data-choice="'+j+'">'+esc(a)+'</button>').join('')+'</div><div class="time"><div><i id="bar"></i></div><span id="count"></span></div>');
+  for(const b of dialog.querySelectorAll('[data-choice]'))b.onclick=()=>{if(pending||localLeft()<=0)return;pending={op:'answer',run:d.run,q:i,choice:+b.dataset.choice};b.classList.add('gold');dialog.querySelectorAll('button').forEach(x=>x.disabled=true);$('count').textContent='Сохраняем…';request()};
+  return
+ }
+ let j=i+1;
+ if(i>=0&&d.story){
+  const ok=choice?.[2]===1;
+  world(i,chars[i],me.total,ok?1:-1);
+  view('<div class="eyebrow '+(ok?'good':'bad')+'">'+(ok?'ВЕРНО  +1':choice?'НЕВЕРНЫЙ ОТВЕТ':'ВРЕМЯ ВЫШЛО')+'</div><h2>'+esc(d.story)+'</h2>'+(i===4?'<div class="info">При исходной аренде и спаде на 20%</div><div class="row"><span class="bad">42 чашки<br>−44 533 сум</span><b class="good">43 чашки<br>+121 867 сум</b></div>':'')+'<div class="who"><b>Дальше №'+num(j+1)+'</b><span id="until"></span></div>');
+  return
+ }
+ world(j,chars[j]||1,me.total);
+ view('<div class="eyebrow">ДАЛЬШЕ · '+num(j+1)+' / 10</div><h2>Слушайте выступление</h2><p>Ваша первая задача появится сама.</p><div class="who"><b>'+esc(d.speaker||'Imkon')+'</b><span id="until"></span></div>')
+}
+let stampEnd=0;
+function tick(){
+ if(!data||!['ask','listen'].includes(data.phase))return;
+ let left=localLeft();
+ if($('until'))$('until').textContent=left?'Через '+Math.ceil(left/1000)+' с':'Открываем…';
+ if($('bar')){$('bar').style.width=(left/180)+'%';if(!pending)$('count').textContent=Math.ceil(left/1000)+' с'}
+ if(left<=0&&!waiting&&!fast){fast=true;schedule(60+Math.random()*200)}
+}
+function schedule(ms){clearTimeout(timer);timer=setTimeout(request,ms)}
+async function request(){
+ if(waiting){if(!pending)fast=true;return}
+ waiting=true;clearTimeout(timer);let job=pending||{op:'state'},t=performance.now(),controller=new AbortController(),cancel=setTimeout(()=>controller.abort(),job.op==='answer'?3800:6500);
+ try{
+  let resp=await fetch(API,{method:'POST',body:JSON.stringify({...job,key}),signal:controller.signal,credentials:'omit',cache:'no-store'});
+  if(!resp.ok)throw 0;let res=await resp.json();if(res.retry)throw 0;
+  tries=0;warn();lastFail=0;
+  if(res.error){if(pending===job)pending=null;if($('notice')){$('notice').textContent=res.error;$('enter').disabled=false}else warn(res.error);schedule(1800);return}
+  stamp=performance.now();latency=Math.max(0,Math.min(950,(stamp-t-(res.spent||0))/2))+(res.spent||0);
+  data=res;
+  if(job.op==='join'&&res.me){try{localStorage.setItem('imkon.nick',res.me.name)}catch{}}
+  if(pending&&(pending.run!==res.run||(pending.op==='join'&&(res.me||!res.canJoin))||(pending.op==='answer'&&(pending.q!==res.idx||res.me?.answers.some(a=>a[0]===pending.q)||res.phase==='finished'))))pending=null;
+  if(res.phase==='paused'&&pending?.op==='answer')pending=null;
+  draw();fast=false;
+  let delay=(!res.me&&!res.canJoin?7800:res.phase==='lobby'?(res.me?4200:8500):4500)*(0.85+Math.random()*.3);
+  if(pending)delay=100+Math.random()*160;
+  else if(res.phase==='finished')delay=Date.now()-stampEnd>180000?90000:15000;
+  else if(res.left!=null&&res.me)delay=Math.min(delay,Math.max(100,localLeft()+45+Math.random()*180));
+  if(!res.me&&res.t>330000&&res.phase!=='finished')delay=Math.min(delay,2300);
+  if(res.phase!=='finished'||Date.now()-stampEnd<600000)schedule(delay);tick()
+ }catch{
+  if(!lastFail)lastFail=Date.now();tries++;
+  warn(pending?'Сохраняем ответ. Восстанавливаем связь…':'Восстанавливаем связь с игрой…');
+  if(!data&&tries>=2){dialog.innerHTML='<h2>Проверяем связь</h2><p>Оставьте страницу открытой. Подключимся автоматически.</p><button id="retry">Повторить</button>'; $('retry').onclick=request}
+  schedule(Math.min(5000,(pending?380:800)*1.65**Math.min(tries,5))+Math.random()*410)
+ }finally{clearTimeout(cancel);waiting=false}
+}
+setInterval(tick,120);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)request()});window.addEventListener('online',request);window.addEventListener('pageshow',e=>{if(e.persisted)request()});
+world(-1,1,0);dialog.innerHTML='<div class="eyebrow">IMKON</div><h1>Первый заказ</h1><p>Подключаемся к игре…</p>';warn();request();
+
+</script>
+</html>
